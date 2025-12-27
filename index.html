@@ -92,18 +92,20 @@
       const card = document.createElement('div');
       card.className = 'bg-white rounded-lg shadow-sm p-3 flex gap-3';
 
-      // Cover image
-      const coverHtml = book.cover
-        ? `<img src="${book.cover}" alt="" class="w-16 h-24 object-cover rounded flex-shrink-0 bg-stone-200">`
-        : `<div class="w-16 h-24 bg-stone-200 rounded flex-shrink-0 flex items-center justify-center text-stone-400">
+      // Cover image (API returns 'cover url')
+      const coverUrl = book.cover || book['cover url'];
+      const coverHtml = coverUrl
+        ? `<img src="${coverUrl}" alt="" class="w-16 h-24 object-cover rounded-md flex-shrink-0 bg-stone-200 shadow-sm">`
+        : `<div class="w-16 h-24 bg-stone-200 rounded-md flex-shrink-0 flex items-center justify-center text-stone-400 shadow-sm">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
             </svg>
           </div>`;
 
       // Title (linked if amazon URL exists)
-      const titleHtml = book.amazon
-        ? `<a href="${book.amazon}" target="_blank" rel="noopener" class="font-medium text-stone-900 hover:text-amber-700 leading-tight">${book.title}</a>`
+      const amazonUrl = book.amazon || book['amazon url'];
+      const titleHtml = amazonUrl
+        ? `<a href="${amazonUrl}" target="_blank" rel="noopener" class="font-medium text-stone-900 hover:text-amber-700 leading-tight">${book.title}</a>`
         : `<span class="font-medium text-stone-900 leading-tight">${book.title}</span>`;
 
       // Tags
@@ -111,14 +113,17 @@
       if (book.category) {
         tags.push(`<span class="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded">${book.category}</span>`);
       }
-      if (book.media && book.media.toLowerCase() !== 'book') {
-        tags.push(`<span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded">${book.media}</span>`);
+      const mediaType = book.media || book['media type'];
+      if (mediaType && mediaType.toLowerCase() !== 'book') {
+        tags.push(`<span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded">${mediaType}</span>`);
       }
 
       // Dates
+      const dateAdded = book.added || book['date added'];
+      const dateFinished = book.finished || book['date finished'];
       const dates = [];
-      if (book.added) dates.push(`Added ${formatDate(book.added)}`);
-      if (book.finished) dates.push(`Finished ${formatDate(book.finished)}`);
+      if (dateAdded) dates.push(`Added ${formatDate(dateAdded)}`);
+      if (dateFinished) dates.push(`Finished ${formatDate(dateFinished)}`);
 
       card.innerHTML = `
         ${coverHtml}
